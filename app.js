@@ -172,6 +172,7 @@ let antesDelCajon = null;
 function cajon(abrir) {
   const c = $('#cajon');
   c.classList.toggle('abierto', abrir);
+  if (abrir) $('#aviso').classList.remove('ver'); // tapaba el botón de pagar
   c.inert = !abrir;
   c.setAttribute('aria-hidden', !abrir);
   $('#velo').hidden = !abrir;
@@ -279,6 +280,14 @@ function avisar(t) {
   a.textContent = t; a.classList.add('ver');
   clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2200);
 }
+
+// en celular los filtros se esconden al bajar por el catálogo y vuelven al subir (estilo.css, .baja)
+let yAntes = scrollY;
+addEventListener('scroll', () => {
+  if (Math.abs(scrollY - yAntes) < 8) return;
+  document.body.classList.toggle('baja', scrollY > yAntes && scrollY > $('#catalogo').offsetTop + 400);
+  yAntes = scrollY;
+}, { passive: true });
 
 pintarCatalogo();
 pintarCarrito();
