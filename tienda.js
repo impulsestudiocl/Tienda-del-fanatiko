@@ -12,6 +12,9 @@ const TF = {
     whatsapp: '',
     // Link de pago de Mercado Pago (o Flow / Webpay) de la tienda. Vacío: se ofrece solo transferencia y pago en tienda.
     linkPago: '',
+    // Webpay de demostración: simula el pago y no cobra. Poner false al abrir la tienda a clientes.
+    // Para cobrar de verdad hace falta un servidor que cree la transacción en Transbank (la clave no puede ir en la página).
+    webpayPrueba: true,
     // Datos de transferencia. Rellenar con los datos reales de la tienda.
     // Sin número de cuenta, el checkout avisa que los datos llegan por chat.
     banco: { titular: 'Tienda del Fanatiko', rut: '', banco: '', cuenta: '', correo: '' },
@@ -33,6 +36,7 @@ const TF = {
 
   PAGO: {
     transferencia: { nombre: 'Transferencia bancaria' },
+    webpay: { nombre: 'Webpay (prueba)', detalle: 'Débito, crédito o prepago. Es una demostración: no se cobra.' },
     link: { nombre: 'Tarjeta débito o crédito (link de pago)' },
     tienda: { nombre: 'Pago en tienda al retirar' },
   },
@@ -73,22 +77,22 @@ const TF = {
     return total ? `${TF.pesos(total)} + ${n} por confirmar` : 'Por confirmar';
   },
 
-  // Métodos de pago válidos para la entrega elegida.
-  pagos(entrega, tienda = TF.TIENDA) {
-    return Object.keys(TF.PAGO).filter((k) => (k !== 'link' || tienda.linkPago) && (k !== 'tienda' || entrega === 'retiro'));
+  // Métodos de pago válidos para la entrega elegida. Webpay necesita un monto exacto: no va si hay precios por confirmar.
+  pagos(entrega, tienda = TF.TIENDA, porConfirmar = 0) {
+    return Object.keys(TF.PAGO).filter((k) => (k !== 'link' || tienda.linkPago) && (k !== 'webpay' || (tienda.webpayPrueba && !porConfirmar)) && (k !== 'tienda' || entrega === 'retiro'));
   },
 
   // Número de pedido corto y legible, ej. TF-K3F9QX.
   folio: (ms = Date.now()) => 'TF-' + ms.toString(36).toUpperCase().slice(-6),
 
-  mensaje(carrito, { nombre, telefono, entrega, comuna, pago, folio }) {
+  mensaje(carrito, { nombre, telefono, entrega, comuna, pago, folio, medio }) {
     const filas = TF.lineas(carrito).map((l) => `• ${l.cant} × ${l.titulo} — ${l.subtotal === null ? 'precio por confirmar' : TF.pesos(l.subtotal)}`);
     return [
       `¡Hola ${TF.TIENDA.nombre}! Quiero hacer este pedido (${folio}):`,
       ...filas,
       `Total: ${TF.textoTotal(carrito)}`,
       `Entrega: ${TF.ENTREGA[entrega].nombre}${entrega === 'envio' ? ` a ${comuna}` : ''}`,
-      `Pago: ${TF.PAGO[pago].nombre}`,
+      `Pago: ${pago === 'webpay' ? `Webpay de prueba con ${medio}. SIMULADO, no se cobró: falta pagar` : TF.PAGO[pago].nombre}`,
       `Nombre: ${nombre}`,
       `Teléfono: ${telefono}`,
     ].join('\n');

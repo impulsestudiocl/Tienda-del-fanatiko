@@ -193,8 +193,10 @@ const opcion = (grupo, k, v, marcado) => `
 function pintarPagos() {
   const entrega = form.entrega.value;
   const previo = form.pago?.value;
-  const validos = TF.pagos(entrega);
-  $('#op-pago').innerHTML = validos.map((k) => opcion('pago', k, TF.PAGO[k], k === (validos.includes(previo) ? previo : validos[0]))).join('');
+  const faltan = TF.porConfirmar(carrito);
+  const validos = TF.pagos(entrega, T, faltan);
+  $('#op-pago').innerHTML = validos.map((k) => opcion('pago', k, TF.PAGO[k], k === (validos.includes(previo) ? previo : validos[0]))).join('')
+    + (faltan && T.webpayPrueba ? '<p class="nota-chica">Webpay aparece cuando todos los productos del carrito tienen precio.</p>' : '');
   $('#campo-comuna').hidden = entrega !== 'envio';
   form.comuna.required = entrega === 'envio';
 }
@@ -214,6 +216,7 @@ dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  $('#error').textContent = '';
   const campos = [form.nombre, form.telefono, form.comuna].filter((c) => c.required);
   campos.forEach((c) => c.setAttribute('aria-invalid', !c.checkValidity()));
   const malo = campos.find((c) => !c.checkValidity());
@@ -223,6 +226,34 @@ form.addEventListener('submit', (e) => {
     nombre: form.nombre.value.trim(), telefono: form.telefono.value.trim(), comuna: form.comuna.value.trim(),
     entrega: form.entrega.value, pago: form.pago.value, folio: TF.folio(),
   };
+  if (datos.pago === 'webpay') abrirWebpay(datos); else terminar(datos);
+});
+
+/* ---------- webpay de prueba ---------- */
+// Simulación: aquí iría la llamada al servidor que crea la transacción en Transbank y redirige a Webpay.
+const wp = $('#webpay');
+let intento = 0; // si se anula mientras espera, la respuesta de ese intento se ignora
+function abrirWebpay(datos) {
+  wp.dataset.paso = 'elige';
+  $('#wp-monto').textContent = TF.textoTotal(carrito);
+  $('#wp-orden').textContent = datos.folio;
+  wp.showModal();
+  $$('[data-paga]', wp).forEach((b) => { b.onclick = async () => {
+    const este = ++intento;
+    wp.dataset.paso = 'espera';
+    await new Promise((r) => setTimeout(r, 1600));
+    if (este !== intento) return;
+    wp.close();
+    if (b.dataset.paga === 'si') terminar({ ...datos, medio: $('[name=medio]:checked', wp).value });
+    else fallo('Pago rechazado en la prueba. No se cobró nada: intenta de nuevo o elige otra forma de pago.');
+  }; });
+}
+function fallo(t) { $('#error').textContent = t; $('#error').scrollIntoView({ block: 'center' }); }
+function anular() { intento++; fallo('Anulaste el pago. No se cobró nada.'); }
+wp.addEventListener('cancel', anular);
+$('#wp-anular').addEventListener('click', () => { wp.close(); anular(); });
+
+function terminar(datos) {
   const texto = TF.mensaje(carrito, datos);
   const total = TF.textoTotal(carrito);
 
@@ -235,6 +266,9 @@ form.addEventListener('submit', (e) => {
     ins.innerHTML = b.cuenta ? `<b>Transfiere ${total}</b> y envía el comprobante con tu número de pedido.
       <dl><dt>Titular</dt><dd>${b.titular}</dd><dt>RUT</dt><dd>${b.rut}</dd><dt>Banco</dt><dd>${b.banco}</dd><dt>Cuenta</dt><dd>${b.cuenta}</dd><dt>Correo</dt><dd>${b.correo}</dd></dl>`
       : `<b>Total: ${total}.</b> Envíanos el pedido y te respondemos con los datos para transferir.`;
+  } else if (datos.pago === 'webpay') {
+    ins.innerHTML = `<b>Pago de prueba aprobado.</b> No se hizo ningún cobro.
+      <dl><dt>Monto</dt><dd>${total}</dd><dt>Tarjeta</dt><dd>${datos.medio}</dd><dt>Orden</dt><dd>${datos.folio}</dd><dt>Fecha</dt><dd>${new Date().toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' })}</dd></dl>`;
   } else if (datos.pago === 'link') {
     ins.innerHTML = `<b>Paga ${total} con débito o crédito</b> en el link seguro de pago y luego envíanos el pedido.<p><a class="boton boton-ancho" href="${T.linkPago}" target="_blank" rel="noopener">Pagar ${total}</a></p>`;
   } else {
@@ -257,8 +291,9 @@ form.addEventListener('submit', (e) => {
   }
 
   form.hidden = true; $('#listo').hidden = false;
+  dlg.scrollTop = 0;
   confeti();
-});
+}
 
 // El carrito se vacía solo cuando el pedido sale hacia la tienda, para no perderlo si cierran el diálogo.
 function vaciar() { carrito = {}; guardar(); pintarCarrito(); }

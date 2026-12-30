@@ -13,11 +13,19 @@ test('carrito: totales e ids desconocidos', () => {
 });
 
 test('pagos según entrega y link configurado', () => {
-  const sinLink = { ...TF.TIENDA, linkPago: '' };
-  const conLink = { ...TF.TIENDA, linkPago: 'https://mpago.la/x' };
+  const sinLink = { ...TF.TIENDA, linkPago: '', webpayPrueba: false };
+  const conLink = { ...TF.TIENDA, linkPago: 'https://mpago.la/x', webpayPrueba: false };
   assert.deepEqual(TF.pagos('retiro', sinLink), ['transferencia', 'tienda']);
   assert.deepEqual(TF.pagos('envio', sinLink), ['transferencia']);
   assert.deepEqual(TF.pagos('envio', conLink), ['transferencia', 'link']);
+  const conWebpay = { ...sinLink, webpayPrueba: true };
+  assert.deepEqual(TF.pagos('envio', conWebpay), ['transferencia', 'webpay']);
+  assert.deepEqual(TF.pagos('envio', conWebpay, 1), ['transferencia']); // sin monto exacto no hay Webpay
+});
+
+test('el pedido con Webpay de prueba avisa que no se cobró', () => {
+  const m = TF.mensaje({ 'cc-bufanda': 1 }, { nombre: 'Ana', telefono: '1', entrega: 'retiro', pago: 'webpay', medio: 'débito', folio: 'TF-ABC123' });
+  assert.match(m, /Webpay de prueba con débito\. SIMULADO, no se cobró/);
 });
 
 test('mensaje del pedido', () => {

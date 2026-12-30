@@ -204,7 +204,7 @@ textarea { resize: vertical; font-size: .92rem; line-height: 1.45; }
 .opciones { display: grid; gap: 8px; }
 .opcion { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: 6px; }
 .opcion:has(input:checked) { border-color: var(--cancha); background: var(--humo); }
-.opcion input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--cancha); }
+.opcion input { flex: none; width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--cancha); }
 .opcion b { display: block; font-weight: 600; }
 .opcion small { color: var(--tinta-2); font-size: .92rem; }
 .resumen { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--borde); }
@@ -216,6 +216,21 @@ textarea { resize: vertical; font-size: .92rem; line-height: 1.45; }
 #instrucciones dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 10px 0 0; }
 #instrucciones dd { margin: 0; font-weight: 600; }
 #instrucciones .boton { margin-top: 12px; }
+/* webpay de prueba */
+.webpay { width: min(440px, calc(100vw - 24px)); }
+.webpay > header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: var(--tribuna); color: var(--cal); }
+.wp-prueba { padding: 4px 14px; border-radius: 99px; background: var(--lima); color: var(--tinta); }
+.wp-nota { padding: 12px 24px; background: var(--humo); font-weight: 500; }
+.wp-orden { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: baseline; margin: 0; padding: 18px 24px 0; }
+.wp-orden dd { margin: 0; text-align: right; font-weight: 600; }
+#wp-monto { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wp-elige { display: grid; gap: 10px; padding: 0 24px 16px; }
+.wp-elige fieldset { margin-bottom: 8px; }
+.wp-anular { min-height: 44px; border: 0; background: none; color: var(--tinta-2); font-weight: 500; text-decoration: underline; }
+.wp-espera { display: none; place-items: center; align-content: center; gap: 22px; min-height: 300px; font-weight: 600; }
+.wp-espera .balon { animation: bota .55s ease-in infinite alternate; }
+.webpay[data-paso=espera] .wp-elige { display: none; }
+.webpay[data-paso=espera] .wp-espera { display: grid; }
 .nota-chica { font-size: .95rem; color: var(--tinta-2); }
 .confeti { position: fixed; top: -16px; z-index: 200; width: 10px; height: 14px; pointer-events: none; animation: caer linear forwards; }
 @keyframes caer { to { transform: translate(var(--x), 110vh) rotate(720deg); } }
