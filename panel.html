@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de demostración | Tienda del Fanatiko</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body class="panel">
+<header class="barra">
+  <a class="marca" href="index.html" aria-label="Volver a la tienda">
+    <img src="favicon.svg" alt="" width="40" height="45">
+    <span>Panel de <b>demostración</b></span>
+  </a>
+  <a class="volver" href="index.html">Ver la tienda</a>
+</header>
+
+<p class="panel-nota"><b>Es una demostración.</b> Los cambios y pedidos se guardan solo en este navegador, y la página no tiene clave. No la uses con datos de clientes reales.</p>
+
+<nav class="pestanas" aria-label="Secciones del panel">
+  <button data-ver="productos" aria-pressed="true">Productos</button>
+  <button data-ver="pedidos" aria-pressed="false">Pedidos <span id="n-pedidos"></span></button>
+  <button data-ver="guia" aria-pressed="false">Guía de uso</button>
+</nav>
+
+<main>
+<section id="productos" aria-labelledby="t-productos">
+  <div class="panel-cabeza">
+    <h1 id="t-productos">Productos</h1>
+    <p id="resumen-productos" aria-live="polite"></p>
+  </div>
+  <div class="panel-acciones">
+    <button class="boton" id="descargar">Descargar productos.js</button>
+    <button class="boton boton-linea" id="descartar">Descartar cambios</button>
+  </div>
+  <details class="nuevo">
+    <summary>Agregar un producto</summary>
+    <form class="campos" id="form-nuevo" novalidate>
+      <label>Nombre<input name="nombre" maxlength="80"></label>
+      <label>Equipo<select name="equipo"></select></label>
+      <label>Tipo<select name="tipo"></select></label>
+      <label>Precio (vacío: «Consultar precio»)<input name="precio" type="number" inputmode="numeric" min="1" step="1"></label>
+      <label>Foto<input name="foto" type="file" accept="image/*"></label>
+      <p class="error" id="error-nuevo" role="alert"></p>
+      <button class="boton" type="submit">Agregar producto</button>
+    </form>
+  </details>
+  <div class="panel-filtros campos">
+    <label>Buscar<input id="buscar" type="search"></label>
+    <label>Equipo<select id="equipo"><option value="">Todos</option></select></label>
+    <label class="opcion"><input type="checkbox" id="sin-precio"><span>Solo sin precio</span></label>
+  </div>
+  <ul class="filas" id="filas"></ul>
+</section>
+
+<section id="pedidos" aria-labelledby="t-pedidos" hidden>
+  <div class="panel-cabeza">
+    <h1 id="t-pedidos">Pedidos</h1>
+    <p>Aparecen los que se confirman en la tienda desde este navegador.</p>
+  </div>
+  <div class="panel-acciones"><button class="boton" id="ejemplo">Crear pedido de ejemplo</button></div>
+  <ul class="filas" id="lista-pedidos"></ul>
+</section>
+
+<section id="guia" class="guia" aria-labelledby="t-guia" hidden>
+  <div class="panel-cabeza"><h1 id="t-guia">Guía de uso</h1></div>
+  <h2>Poner o cambiar un precio</h2>
+  <p>En Productos, marca «Solo sin precio», escribe el valor sin puntos y sal del campo. Se guarda solo. Si lo dejas vacío, la tienda muestra «Consultar precio».</p>
+  <h2>Sacar un producto agotado</h2>
+  <p>Desmarca «Visible». Deja de aparecer en la tienda y puedes volver a mostrarlo cuando quieras.</p>
+  <h2>Agregar un producto</h2>
+  <p>Abre «Agregar un producto», completa nombre, equipo, tipo y foto. La foto se achica sola.</p>
+  <h2>Publicar los cambios para todos</h2>
+  <ol>
+    <li>Toca «Descargar productos.js».</li>
+    <li>Entra al repositorio de la página en GitHub y elige «Add file», «Upload files».</li>
+    <li>Sube el archivo con el mismo nombre y confirma con «Commit changes».</li>
+    <li>Espera unos minutos y recarga la tienda.</li>
+  </ol>
+  <h2>Atender un pedido</h2>
+  <p>Abre el pedido y cambia su estado. Abajo ves el correo que le correspondería al cliente. La página no lo envía: «Abrir en mi correo» lo deja escrito en tu programa de correo.</p>
+</section>
+</main>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="productos.js"></script>
+<script src="tienda.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

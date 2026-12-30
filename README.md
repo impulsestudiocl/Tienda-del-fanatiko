@@ -5,4 +5,8 @@ Página estática, sin dependencias. Se abre con doble clic en `index.html` o co
 
 Webpay es una demostración que no cobra. Se apaga con `webpayPrueba: false` en `tienda.js`; para cobrar hace falta un servidor con la cuenta Transbank de la tienda.
 
+`panel.html` es un panel de demostración: edita precios, nombres, visibilidad y pedidos, pero guarda todo solo en el navegador donde se usa. No tiene clave ni servidor. Para publicar cambios del catálogo: "Descargar productos.js" y reemplazar el archivo.
+
+Faltan datos de la tienda en `tienda.js`: `whatsapp`, `banco`, `linkPago` y `analytics` (ID `G-...`). `correoPrueba: false` oculta la vista previa del correo.
+
 Pruebas: `node --test tienda.test.js`

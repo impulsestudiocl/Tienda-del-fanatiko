@@ -15,6 +15,10 @@ const TF = {
     // Webpay de demostración: simula el pago y no cobra. Poner false al abrir la tienda a clientes.
     // Para cobrar de verdad hace falta un servidor que cree la transacción en Transbank (la clave no puede ir en la página).
     webpayPrueba: true,
+    // Muestra en la confirmación cómo se vería el correo automático. No envía nada: para enviarlo hace falta un servidor.
+    correoPrueba: true,
+    // ID de Google Analytics de la tienda (G-XXXXXXXXXX). Vacío: no se carga nada de Google Analytics.
+    analytics: '',
     // Datos de transferencia. Rellenar con los datos reales de la tienda.
     // Sin número de cuenta, el checkout avisa que los datos llegan por chat.
     banco: { titular: 'Tienda del Fanatiko', rut: '', banco: '', cuenta: '', correo: '' },
@@ -27,7 +31,24 @@ const TF = {
     futbol: { escudo: 'favicon.svg', nombre: 'Arqueros y fútbol', corto: 'Fútbol' },
   },
 
-  PRODUCTOS: typeof require === 'undefined' ? PRODUCTOS : require('./productos.js'),
+  BASE: typeof require === 'undefined' ? PRODUCTOS : require('./productos.js'),
+
+  // Catálogo con los cambios hechos en panel.html: { editados: { id: { precio, nombre, oculto } }, nuevos: [producto] }.
+  conCambios: (base, c) => [...base, ...(c?.nuevos || [])].map((p) => ({ ...p, ...c?.editados?.[p.id] })),
+  leer(clave) { try { return JSON.parse(localStorage.getItem(clave)); } catch { return null; } },
+
+  // Texto de productos.js listo para reemplazar el archivo publicado.
+  exportar(lista) {
+    const valor = (v) => (Array.isArray(v) ? `[${v.map((x) => JSON.stringify(x)).join(', ')}]` : JSON.stringify(v));
+    return `// Catálogo armado desde las publicaciones de Instagram (diciembre 2026).
+// precio: el que la tienda publicó desde 2025. null = se muestra "Consultar precio" y se confirma por chat.
+// tallas: si existe, el cliente debe elegir una antes de agregar.
+const PRODUCTOS = [
+${lista.map((p) => `  { ${Object.entries(p).map(([k, v]) => `${k}: ${valor(v)}`).join(', ')} },`).join('\n')}
+];
+if (typeof module !== 'undefined') module.exports = PRODUCTOS;
+`;
+  },
 
   ENTREGA: {
     retiro: { nombre: 'Retiro en tienda', detalle: 'Mall Pumay, Maipú. Sin costo.' },
@@ -85,19 +106,47 @@ const TF = {
   // Número de pedido corto y legible, ej. TF-K3F9QX.
   folio: (ms = Date.now()) => 'TF-' + ms.toString(36).toUpperCase().slice(-6),
 
-  mensaje(carrito, { nombre, telefono, entrega, comuna, pago, folio, medio }) {
-    const filas = TF.lineas(carrito).map((l) => `• ${l.cant} × ${l.titulo} — ${l.subtotal === null ? 'precio por confirmar' : TF.pesos(l.subtotal)}`);
+  filas: (lineas) => lineas.map((l) => `• ${l.cant} × ${l.titulo} — ${l.subtotal === null ? 'precio por confirmar' : TF.pesos(l.subtotal)}`),
+  textoPago: (pago, medio) => (pago === 'webpay' ? `Webpay de prueba con ${medio}. SIMULADO, no se cobró: falta pagar` : TF.PAGO[pago].nombre),
+
+  consulta: ({ nombre, motivo, mensaje }) => `¡Hola ${TF.TIENDA.nombre}! Soy ${nombre}.\nConsulta: ${motivo}\n\n${mensaje}`,
+
+  ESTADOS: ['Nuevo', 'Pagado', 'Listo', 'Entregado', 'Anulado'],
+
+  // Correo que recibiría el cliente según el estado del pedido. Solo arma el texto.
+  correo(p) {
+    const T = TF.TIENDA;
+    const [asunto, texto] = {
+      Nuevo: [`Recibimos tu pedido ${p.folio}`, 'Recibimos tu pedido. Te confirmamos stock y valor final por chat.'],
+      Pagado: [`Pago confirmado del pedido ${p.folio}`, 'Confirmamos el pago de tu pedido y lo estamos preparando.'],
+      Listo: p.entrega === 'retiro'
+        ? [`Tu pedido ${p.folio} está listo para retirar`, `Ya puedes retirar tu pedido en ${T.direccion}, ${T.comuna}.`]
+        : [`Despachamos tu pedido ${p.folio}`, `Tu pedido va en camino a ${p.comuna}. El envío se paga al recibir.`],
+      Entregado: [`Entregamos tu pedido ${p.folio}`, 'Tu pedido fue entregado. ¡Gracias por comprar con nosotros!'],
+      Anulado: [`Anulamos tu pedido ${p.folio}`, 'Tu pedido quedó anulado.'],
+    }[p.estado];
+    return {
+      asunto,
+      cuerpo: [`Hola ${p.nombre}:`, '', texto, '', ...TF.filas(p.lineas), `Total: ${p.total}`, `Entrega: ${TF.ENTREGA[p.entrega].nombre}`,
+        `Pago: ${TF.textoPago(p.pago, p.medio)}`, '', `¿Dudas? Escríbenos por Instagram: @${T.instagram}`, T.nombre].join('\n'),
+    };
+  },
+
+  mensaje(carrito, { nombre, telefono, entrega, comuna, pago, folio, medio, correo }) {
     return [
       `¡Hola ${TF.TIENDA.nombre}! Quiero hacer este pedido (${folio}):`,
-      ...filas,
+      ...TF.filas(TF.lineas(carrito)),
       `Total: ${TF.textoTotal(carrito)}`,
       `Entrega: ${TF.ENTREGA[entrega].nombre}${entrega === 'envio' ? ` a ${comuna}` : ''}`,
-      `Pago: ${pago === 'webpay' ? `Webpay de prueba con ${medio}. SIMULADO, no se cobró: falta pagar` : TF.PAGO[pago].nombre}`,
+      `Pago: ${TF.textoPago(pago, medio)}`,
       `Nombre: ${nombre}`,
       `Teléfono: ${telefono}`,
+      ...(correo ? [`Correo: ${correo}`] : []),
     ].join('\n');
   },
 
   pesos: (n) => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.'),
 };
+// Los cambios del panel viven en el navegador donde se hicieron; el resto ve el catálogo publicado.
+TF.PRODUCTOS = TF.conCambios(TF.BASE, typeof document === 'undefined' ? null : TF.leer('tf-panel')).filter((p) => !p.oculto);
 if (typeof module !== 'undefined') module.exports = TF;

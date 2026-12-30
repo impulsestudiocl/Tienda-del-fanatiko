@@ -4,6 +4,16 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const T = TF.TIENDA;
 
+/* ---------- Google Analytics: solo si la tienda puso su ID ---------- */
+if (/^G-[A-Z0-9]+$/.test(T.analytics)) {
+  window.dataLayer = [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', T.analytics);
+  document.head.append(Object.assign(document.createElement('script'), { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${T.analytics}` }));
+}
+const medir = (evento, datos) => window.gtag?.('event', evento, datos);
+
 let carrito = {};
 try { carrito = JSON.parse(localStorage.getItem('tf-carrito')) || {}; } catch { carrito = {}; }
 const guardar = () => localStorage.setItem('tf-carrito', JSON.stringify(carrito));
@@ -91,7 +101,9 @@ $('#grilla').addEventListener('click', (e) => {
   carrito[clave] = (carrito[clave] || 0) + 1;
   guardar();
   volarBalon(b);
-  avisar(`${TF.PRODUCTOS.find((x) => x.id === b.dataset.id).nombre}: agregado al carrito`);
+  const p = TF.PRODUCTOS.find((x) => x.id === b.dataset.id);
+  avisar(`${p.nombre}: agregado al carrito`);
+  medir('add_to_cart', { currency: 'CLP', value: p.precio ?? 0, items: [{ item_id: p.id, item_name: p.nombre, price: p.precio ?? 0 }] });
   setTimeout(pintarCarrito, quieto ? 0 : 650);
 });
 
@@ -209,6 +221,7 @@ $('#ir-pagar').addEventListener('click', () => {
   $('#resumen').innerHTML = `<span>${productos(TF.unidades(carrito))}</span><b>${TF.textoTotal(carrito)}</b>`;
   dlg.showModal();
   form.nombre.focus();
+  medir('begin_checkout', { currency: 'CLP', value: TF.total(carrito) });
 });
 $('#op-entrega').addEventListener('change', pintarPagos);
 $$('[data-cerrar]', dlg).forEach((b) => b.addEventListener('click', () => dlg.close()));
@@ -217,13 +230,13 @@ dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   $('#error').textContent = '';
-  const campos = [form.nombre, form.telefono, form.comuna].filter((c) => c.required);
+  const campos = [form.nombre, form.telefono, form.correo, form.comuna].filter((c) => c.required || c === form.correo);
   campos.forEach((c) => c.setAttribute('aria-invalid', !c.checkValidity()));
   const malo = campos.find((c) => !c.checkValidity());
-  if (malo) { $('#error').textContent = { nombre: 'Escribe tu nombre y apellido.', telefono: 'Escribe un teléfono válido, por ejemplo +56 9 1234 5678.', comuna: 'Escribe la comuna y dirección de envío.' }[malo.name]; malo.focus(); return; }
+  if (malo) { $('#error').textContent = { nombre: 'Escribe tu nombre y apellido.', telefono: 'Escribe un teléfono válido, por ejemplo +56 9 1234 5678.', correo: 'Revisa el correo, o déjalo vacío.', comuna: 'Escribe la comuna y dirección de envío.' }[malo.name]; malo.focus(); return; }
 
   const datos = {
-    nombre: form.nombre.value.trim(), telefono: form.telefono.value.trim(), comuna: form.comuna.value.trim(),
+    nombre: form.nombre.value.trim(), telefono: form.telefono.value.trim(), correo: form.correo.value.trim(), comuna: form.comuna.value.trim(),
     entrega: form.entrega.value, pago: form.pago.value, folio: TF.folio(),
   };
   if (datos.pago === 'webpay') abrirWebpay(datos); else terminar(datos);
@@ -290,6 +303,17 @@ function terminar(datos) {
     enviar.onclick = () => (navigator.clipboard?.writeText(texto) ?? Promise.reject()).then(() => { avisar('Pedido copiado'); vaciar(); }, () => { avisar('No se pudo copiar: selecciona el texto del pedido'); });
   }
 
+  // Copia del pedido en este navegador, para mostrarla en panel.html.
+  const pedido = { ...datos, fecha: new Date().toISOString(), estado: 'Nuevo', total, lineas: TF.lineas(carrito).map(({ titulo, cant, subtotal }) => ({ titulo, cant, subtotal })) };
+  try { localStorage.setItem('tf-pedidos', JSON.stringify([pedido, ...(TF.leer('tf-pedidos') || [])].slice(0, 50))); } catch { /* sin espacio: el pedido igual se envía por chat */ }
+  medir('generate_lead', { currency: 'CLP', value: TF.total(carrito) });
+
+  $('#correo-demo').hidden = !(T.correoPrueba && datos.correo);
+  if (datos.correo) {
+    const m = TF.correo(pedido);
+    $('#correo-texto').textContent = `Para: ${datos.correo}\nAsunto: ${m.asunto}\n\n${m.cuerpo}`;
+  }
+
   form.hidden = true; $('#listo').hidden = false;
   dlg.scrollTop = 0;
   confeti();
@@ -307,6 +331,27 @@ function confeti(donde = dlg, colores = ['#8ff53f', '#147034', '#e0277f', '#1268
     setTimeout(() => c.remove(), 4200);
   }
 }
+
+/* ---------- contacto ---------- */
+const fc = $('#form-contacto');
+fc.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const campos = [fc.nombre, fc.mensaje];
+  campos.forEach((c) => c.setAttribute('aria-invalid', !c.value.trim()));
+  const malo = campos.find((c) => !c.value.trim());
+  $('#contacto-error').textContent = malo ? { nombre: 'Escribe tu nombre.', mensaje: 'Escribe tu consulta.' }[malo.name] : '';
+  if (malo) return malo.focus();
+  const texto = TF.consulta({ nombre: fc.nombre.value.trim(), motivo: fc.motivo.value, mensaje: fc.mensaje.value.trim() });
+  medir('generate_lead');
+  if (T.whatsapp) return open(`https://wa.me/${T.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  $('#consulta-texto').value = texto;
+  $('#consulta').hidden = false;
+  let copiado = true;
+  try { await navigator.clipboard.writeText(texto); } catch { copiado = false; }
+  $('#consulta-estado').textContent = copiado ? 'Mensaje copiado. Abre el chat y pégalo.' : 'Copia este mensaje y pégalo en el chat.';
+  $('#consulta a').focus();
+});
+if (T.whatsapp) { $('#contacto-canal').textContent = 'WhatsApp'; $('#enviar-consulta').textContent = 'Enviar por WhatsApp'; $('#wa').href = `https://wa.me/${T.whatsapp}`; $('#wa').hidden = false; }
 
 /* ---------- detalles ---------- */
 let tAviso;

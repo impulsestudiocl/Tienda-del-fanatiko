@@ -1,0 +1,63 @@
+/* Panel de demostración. Usa las variables y controles de estilo.css. */
+.panel { background: var(--humo); padding-bottom: 48px; }
+.panel .volver { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.panel .barra::after { content: none; }
+.panel h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+.panel main { max-width: 1120px; margin: 0 auto; padding: 0 var(--margen); }
+.panel-nota { padding: 14px var(--margen); background: #fff3c4; color: #3d2f00; }
+.pestanas { display: flex; gap: 6px; max-width: 1120px; margin: 0 auto; padding: 20px var(--margen) 0; overflow-x: auto; scrollbar-width: none; }
+.pestanas button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 99px; background: transparent; font-weight: 600; white-space: nowrap; }
+.pestanas button:hover { background: var(--borde); }
+.pestanas [aria-pressed=true], .pestanas [aria-pressed=true]:hover { background: var(--tribuna); color: var(--cal); }
+.panel-cabeza { margin: 28px 0 18px; }
+.panel-cabeza p { margin-top: 8px; color: var(--tinta-2); }
+.panel-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.panel .boton:hover { background: var(--tribuna); border-color: var(--tribuna); color: var(--cal); }
+
+.nuevo { margin-bottom: 18px; border-radius: 8px; background: var(--cal); }
+.nuevo summary { padding: 14px 18px; font-weight: 600; cursor: pointer; }
+.nuevo form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; padding: 4px 18px 18px; }
+.nuevo .error { grid-column: 1 / -1; margin: 0; min-height: 0; }
+.nuevo .boton { justify-self: start; }
+
+.panel-filtros { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) auto; gap: 12px; align-items: end; margin-bottom: 14px; }
+.panel-filtros .opcion span { white-space: nowrap; }
+.panel-filtros .opcion { align-items: center; min-height: 48px; background: var(--cal); font-weight: 500; }
+
+.filas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fila { display: grid; grid-template-columns: 64px minmax(0, 1fr) 160px auto; gap: 8px 16px; align-items: center; padding: 10px 16px 10px 10px; border-radius: 8px; background: var(--cal); }
+.fila > img { width: 64px; height: 64px; border-radius: 4px; object-fit: cover; }
+.fila input:not([type=checkbox]) { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #7d9385; border-radius: 6px; background: var(--cal); }
+.fila [name=nombre] { font-weight: 600; }
+.fila small { display: block; margin-top: 4px; color: var(--tinta-2); font-size: .9rem; }
+.fila label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
+.fila [type=checkbox] { width: 20px; height: 20px; accent-color: var(--cancha); }
+.fila.oculta > img { opacity: .4; }
+.fila .quitar { margin: 0; min-height: 44px; }
+.sin-filas { padding: 32px 18px; border-radius: 8px; background: var(--cal); text-align: center; color: var(--tinta-2); }
+
+.pedido { border-radius: 8px; background: var(--cal); }
+.pedido summary { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; padding: 16px 18px; cursor: pointer; }
+.pedido summary b { font-size: 1.1rem; }
+.pedido summary .estado { margin-left: auto; padding: 2px 12px; border-radius: 99px; background: var(--tribuna); color: var(--cal); font-weight: 600; font-size: .92rem; }
+.pedido-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 32px; padding: 4px 18px 18px; }
+.pedido-cuerpo ul { margin: 0 0 12px; padding-left: 20px; }
+.pedido-cuerpo dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 0 0 14px; }
+.pedido-cuerpo dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.pedido-cuerpo h2 { font-size: 1.1rem; margin-bottom: 4px; }
+.pedido-cuerpo .boton { margin-top: 12px; }
+
+.guia { max-width: 68ch; }
+.guia h2 { margin: 28px 0 8px; font-size: 1.25rem; }
+.guia ol { margin: 0; padding-left: 22px; }
+
+@media (max-width: 700px) {
+  .panel { padding-bottom: 32px; }
+  .panel-filtros { grid-template-columns: 1fr 1fr; align-items: end; }
+  .panel-filtros label:first-child { grid-column: 1 / -1; }
+  .fila { grid-template-columns: 64px minmax(0, 1fr) auto; padding: 10px; }
+  .fila > div { grid-column: 2 / -1; }
+  .fila > [name=precio] { grid-column: 1 / 3; }
+  .pestanas button { padding: 0 14px; }
+  .pedido-cuerpo { grid-template-columns: minmax(0, 1fr); }
+}

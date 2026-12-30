@@ -37,6 +37,28 @@ test('mensaje del pedido', () => {
   assert.match(m, /Envío a todo Chile a Temuco/);
 });
 
+test('panel: cambios sobre el catálogo y archivo exportado', () => {
+  const nuevo = { id: 'nuevo-1', equipo: 'uc', tipo: 'Calzado', nombre: 'X', precio: 1, img: 'data:image/webp;base64,AA' };
+  const r = TF.conCambios(TF.BASE, { editados: { 'cc-bolso': { precio: 5000 }, 'uc-bolso': { oculto: true } }, nuevos: [nuevo] });
+  assert.equal(r.length, TF.BASE.length + 1);
+  assert.equal(r.find((p) => p.id === 'cc-bolso').precio, 5000);
+  assert.equal(r.find((p) => p.id === 'uc-bolso').oculto, true);
+  assert.equal(TF.BASE.find((p) => p.id === 'cc-bolso').precio, null); // no toca el original
+  const m = { exports: null };
+  new Function('module', TF.exportar(r))(m);
+  assert.deepEqual(m.exports, r);
+  const actual = fs.readFileSync(path.join(__dirname, 'productos.js'), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(TF.exportar(TF.BASE), actual); // sin cambios, el archivo sale idéntico
+});
+
+test('correo según estado y entrega', () => {
+  const p = { folio: 'TF-1', nombre: 'Ana', entrega: 'retiro', pago: 'webpay', medio: 'débito', total: '$9.990', lineas: [{ titulo: 'Bufanda', cant: 1, subtotal: 9990 }] };
+  for (const estado of TF.ESTADOS) assert.match(TF.correo({ ...p, estado }).asunto, /TF-1/);
+  assert.match(TF.correo({ ...p, estado: 'Listo' }).cuerpo, /Mall Pumay/);
+  assert.match(TF.correo({ ...p, estado: 'Listo', entrega: 'envio', comuna: 'Temuco' }).cuerpo, /en camino a Temuco/);
+  assert.match(TF.correo({ ...p, estado: 'Nuevo' }).cuerpo, /no se cobró/);
+});
+
 test('formato', () => {
   assert.equal(TF.pesos(9990), '$9.990');
   assert.equal(TF.pesos(124950), '$124.950');
@@ -46,7 +68,7 @@ test('formato', () => {
 test('cada producto tiene imagen, precio y equipo válido', () => {
   for (const p of TF.PRODUCTOS) {
     assert.ok((p.precio === null || p.precio > 0) && p.nombre, p.id);
-    assert.ok(fs.existsSync(path.join(__dirname, p.img)), p.img);
+    assert.ok(p.img.startsWith('data:image/') || fs.existsSync(path.join(__dirname, p.img)), p.img); // data: = foto agregada desde el panel
     assert.ok(TF.EQUIPOS[p.equipo], p.id);
   }
   assert.equal(new Set(TF.PRODUCTOS.map((p) => p.id)).size, TF.PRODUCTOS.length);

@@ -197,10 +197,10 @@ h1 { font-size: clamp(2.6rem, 5.6vw, 5.4rem); }
 .pago form > footer { padding: 0 24px 24px; }
 fieldset { border: 0; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
 legend { padding: 0; margin-bottom: 10px; font-weight: 700; font-size: 1.15rem; }
-.pago label:not(.opcion) { display: grid; gap: 6px; font-weight: 500; text-align: left; }
-.pago input:not([type=radio]), textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7d9385; border-radius: 6px; background: var(--cal); font-weight: 400; }
+.pago label:not(.opcion), .campos label:not(.opcion) { display: grid; gap: 6px; font-weight: 500; text-align: left; }
+.pago input:not([type=radio]), .campos input:not([type=radio], [type=checkbox]), .campos select, textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #7d9385; border-radius: 6px; background: var(--cal); font-weight: 400; }
 textarea { resize: vertical; font-size: .92rem; line-height: 1.45; }
-.pago [aria-invalid=true] { border: 2px solid #c81e2b; }
+.campos [aria-invalid=true] { border: 2px solid #c81e2b; }
 .opciones { display: grid; gap: 8px; }
 .opcion { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--borde); border-radius: 6px; }
 .opcion:has(input:checked) { border-color: var(--cancha); background: var(--humo); }
@@ -216,6 +216,20 @@ textarea { resize: vertical; font-size: .92rem; line-height: 1.45; }
 #instrucciones dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 10px 0 0; }
 #instrucciones dd { margin: 0; font-weight: 600; }
 #instrucciones .boton { margin-top: 12px; }
+.correo-demo { text-align: left; }
+.correo-demo summary { min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.correo-texto { margin-top: 10px; padding: 14px 16px; border: 1px solid var(--borde); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; }
+
+/* contacto */
+.contacto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px clamp(32px, 6vw, 96px); padding: clamp(56px, 7vw, 96px) var(--margen); }
+.contacto > div p { max-width: 38ch; margin-top: 20px; font-size: 1.15rem; }
+.contacto form { display: grid; gap: 14px; max-width: 620px; }
+.contacto .error { margin: 0; min-height: 0; }
+.contacto .boton { justify-self: start; }
+.contacto .boton:hover { background: var(--tribuna); border-color: var(--tribuna); color: var(--cal); }
+.consulta { display: grid; gap: 14px; margin-top: 8px; padding: 18px; border-radius: 6px; background: var(--humo); }
+.consulta > p { font-weight: 600; }
+
 /* webpay de prueba */
 .webpay { width: min(440px, calc(100vw - 24px)); }
 .webpay > header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; background: var(--tribuna); color: var(--cal); }
@@ -351,14 +365,18 @@ button.balon::before { content: ''; position: absolute; inset: -16px; border-rad
   .jugada li { padding-left: 92px; }
   .jugada li::before { position: absolute; left: 0; top: 0; }
   .jugada li:not(:last-child)::after { left: 34px; right: auto; top: 80px; bottom: -20px; border-top: 0; border-left: 4px dashed rgba(255, 255, 255, .7); }
-  .ubicacion { grid-template-columns: minmax(0, 1fr); }
+  .ubicacion, .contacto { grid-template-columns: minmax(0, 1fr); }
   .ubicacion iframe { min-height: 380px; }
 }
-@media (max-width: 700px) {
+@media (max-width: 960px) {
+  .barra { gap: 18px; }
+  .menu { gap: 18px; white-space: nowrap; font-size: .98rem; }
+}
+@media (max-width: 780px) {
   /* el menú pasa abajo, al alcance del pulgar */
   body { padding-bottom: var(--abajo); }
   .menu { position: fixed; inset: auto 0 0; gap: 0; margin: 0; height: var(--abajo); padding-bottom: env(safe-area-inset-bottom); background: var(--tribuna); border-top: 1px solid rgba(255, 255, 255, .2); }
-  .menu a { flex: 1; display: grid; place-items: center; padding: 0 4px; border: 0; font-size: .95rem; font-weight: 600; text-align: center; }
+  .menu a { white-space: normal; flex: 1; display: grid; place-items: center; padding: 0 4px; border: 0; font-size: .9rem; line-height: 1.2; font-weight: 600; text-align: center; }
   .menu a:active { background: var(--lima); color: var(--tinta); }
   .carrito-btn { margin-left: auto; }
 }
