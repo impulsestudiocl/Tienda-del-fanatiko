@@ -100,3 +100,11 @@ test('muestra variada', () => {
   assert.equal(new Set(m.map((p) => p.tipo)).size, 9);
   assert.equal(m[0].id, 'cc-bolso');
 });
+
+test('versión negocio: 20 productos que existen, con descripción', () => {
+  const ids = Object.keys(TF.NEGOCIO);
+  assert.equal(ids.length, 20);
+  for (const id of ids) assert.ok(TF.BASE.some((x) => x.id === id) && TF.NEGOCIO[id], id);
+  assert.equal(TF.BASE.find((x) => x.id === 'udech-cuaderno-10').precio, 22990); // lo citan las descripciones
+  assert.equal(TF.BASE.find((x) => x.id === 'cc-cuaderno-10').precio, 22990);
+});

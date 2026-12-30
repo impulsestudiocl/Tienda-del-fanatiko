@@ -98,7 +98,7 @@
     <div class="acciones">
       <a class="boton" href="https://maps.app.goo.gl/yHTptHR22hN3L2ATA" target="_blank" rel="noopener">Abrir en Google Maps</a>
       <a class="boton boton-linea" href="https://www.instagram.com/tiendadelfanatiko/" target="_blank" rel="noopener">Ver Instagram</a>
-      <a class="boton boton-linea" id="wa" target="_blank" rel="noopener" hidden>WhatsApp</a>
+      <a class="boton boton-linea wa" target="_blank" rel="noopener" hidden>WhatsApp</a>
     </div>
   </div>
   <iframe title="Mapa de Tienda del Fanatiko en el Mall Pumay, Maipú" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Mall+Pumay,+Avenida+5+de+Abril+33,+Maip%C3%BA&amp;hl=es&amp;z=17&amp;output=embed"></iframe>
@@ -194,33 +194,11 @@
   </section>
 </dialog>
 
-<dialog class="pago webpay" id="webpay" aria-labelledby="wp-titulo">
-  <header>
-    <h2 id="wp-titulo">Webpay</h2>
-    <b class="wp-prueba">Prueba</b>
-  </header>
-  <p class="wp-nota">Demostración: no se cobra nada ni se piden datos de tarjeta.</p>
-  <dl class="wp-orden"><dt>Comercio</dt><dd>Tienda del Fanatiko</dd><dt>Orden</dt><dd id="wp-orden"></dd><dt>Total</dt><dd id="wp-monto"></dd></dl>
-  <div class="wp-elige">
-    <fieldset>
-      <legend>¿Con qué tarjeta pagas?</legend>
-      <div class="opciones">
-        <label class="opcion"><input type="radio" name="medio" value="débito" checked><b>Débito</b></label>
-        <label class="opcion"><input type="radio" name="medio" value="crédito"><b>Crédito</b></label>
-        <label class="opcion"><input type="radio" name="medio" value="prepago"><b>Prepago</b></label>
-      </div>
-    </fieldset>
-    <button class="boton boton-ancho" type="button" data-paga="si">Simular pago aprobado</button>
-    <button class="boton boton-linea boton-ancho" type="button" data-paga="no">Simular pago rechazado</button>
-    <button class="wp-anular" type="button" id="wp-anular">Anular y volver</button>
-  </div>
-  <div class="wp-espera" role="status"><span class="balon"></span><p>Confirmando el pago</p></div>
-</dialog>
-
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
 <script src="productos.js"></script>
 <script src="tienda.js"></script>
+<script src="comun.js"></script>
 <script src="app.js"></script>
 <script src="animaciones.js"></script>
 </body>

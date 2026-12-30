@@ -9,4 +9,6 @@ Webpay es una demostración que no cobra. Se apaga con `webpayPrueba: false` en 
 
 Faltan datos de la tienda en `tienda.js`: `whatsapp`, `banco`, `linkPago` y `analytics` (ID `G-...`). `correoPrueba: false` oculta la vista previa del correo.
 
+Hay tres versiones, según el plan: la tienda completa (raíz, Prime), `negocio/` (4 páginas, 20 productos y Webpay de prueba por producto, sin carrito) y `landing/` (una página). Comparten `estilo.css`, `tienda.js` y `comun.js`; las dos básicas suman `basico.css`. Los 20 productos de Negocio se eligen en `TF.NEGOCIO`.
+
 Pruebas: `node --test tienda.test.js`

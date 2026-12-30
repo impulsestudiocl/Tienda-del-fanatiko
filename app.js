@@ -1,19 +1,4 @@
-// Interfaz de la tienda: catálogo, carrito, checkout y animaciones. Datos y cálculos en tienda.js.
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const T = TF.TIENDA;
-
-/* ---------- Google Analytics: solo si la tienda puso su ID ---------- */
-if (/^G-[A-Z0-9]+$/.test(T.analytics)) {
-  window.dataLayer = [];
-  window.gtag = function () { dataLayer.push(arguments); };
-  gtag('js', new Date());
-  gtag('config', T.analytics);
-  document.head.append(Object.assign(document.createElement('script'), { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${T.analytics}` }));
-}
-const medir = (evento, datos) => window.gtag?.('event', evento, datos);
-
+// Interfaz de la tienda: catálogo, carrito, checkout y animaciones. Datos y cálculos en tienda.js; lo compartido con las otras versiones, en comun.js.
 let carrito = {};
 try { carrito = JSON.parse(localStorage.getItem('tf-carrito')) || {}; } catch { carrito = {}; }
 const guardar = () => localStorage.setItem('tf-carrito', JSON.stringify(carrito));
@@ -239,32 +224,10 @@ form.addEventListener('submit', (e) => {
     nombre: form.nombre.value.trim(), telefono: form.telefono.value.trim(), correo: form.correo.value.trim(), comuna: form.comuna.value.trim(),
     entrega: form.entrega.value, pago: form.pago.value, folio: TF.folio(),
   };
-  if (datos.pago === 'webpay') abrirWebpay(datos); else terminar(datos);
+  if (datos.pago === 'webpay') abrirWebpay({ total: TF.textoTotal(carrito), folio: datos.folio, listo: (medio) => terminar({ ...datos, medio }), fallo });
+  else terminar(datos);
 });
-
-/* ---------- webpay de prueba ---------- */
-// Simulación: aquí iría la llamada al servidor que crea la transacción en Transbank y redirige a Webpay.
-const wp = $('#webpay');
-let intento = 0; // si se anula mientras espera, la respuesta de ese intento se ignora
-function abrirWebpay(datos) {
-  wp.dataset.paso = 'elige';
-  $('#wp-monto').textContent = TF.textoTotal(carrito);
-  $('#wp-orden').textContent = datos.folio;
-  wp.showModal();
-  $$('[data-paga]', wp).forEach((b) => { b.onclick = async () => {
-    const este = ++intento;
-    wp.dataset.paso = 'espera';
-    await new Promise((r) => setTimeout(r, 1600));
-    if (este !== intento) return;
-    wp.close();
-    if (b.dataset.paga === 'si') terminar({ ...datos, medio: $('[name=medio]:checked', wp).value });
-    else fallo('Pago rechazado en la prueba. No se cobró nada: intenta de nuevo o elige otra forma de pago.');
-  }; });
-}
 function fallo(t) { $('#error').textContent = t; $('#error').scrollIntoView({ block: 'center' }); }
-function anular() { intento++; fallo('Anulaste el pago. No se cobró nada.'); }
-wp.addEventListener('cancel', anular);
-$('#wp-anular').addEventListener('click', () => { wp.close(); anular(); });
 
 function terminar(datos) {
   const texto = TF.mensaje(carrito, datos);
@@ -330,35 +293,6 @@ function confeti(donde = dlg, colores = ['#8ff53f', '#147034', '#e0277f', '#1268
     donde.append(c);
     setTimeout(() => c.remove(), 4200);
   }
-}
-
-/* ---------- contacto ---------- */
-const fc = $('#form-contacto');
-fc.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const campos = [fc.nombre, fc.mensaje];
-  campos.forEach((c) => c.setAttribute('aria-invalid', !c.value.trim()));
-  const malo = campos.find((c) => !c.value.trim());
-  $('#contacto-error').textContent = malo ? { nombre: 'Escribe tu nombre.', mensaje: 'Escribe tu consulta.' }[malo.name] : '';
-  if (malo) return malo.focus();
-  const texto = TF.consulta({ nombre: fc.nombre.value.trim(), motivo: fc.motivo.value, mensaje: fc.mensaje.value.trim() });
-  medir('generate_lead');
-  if (T.whatsapp) return open(`https://wa.me/${T.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
-  $('#consulta-texto').value = texto;
-  $('#consulta').hidden = false;
-  let copiado = true;
-  try { await navigator.clipboard.writeText(texto); } catch { copiado = false; }
-  $('#consulta-estado').textContent = copiado ? 'Mensaje copiado. Abre el chat y pégalo.' : 'Copia este mensaje y pégalo en el chat.';
-  $('#consulta a').focus();
-});
-if (T.whatsapp) { $('#contacto-canal').textContent = 'WhatsApp'; $('#enviar-consulta').textContent = 'Enviar por WhatsApp'; $('#wa').href = `https://wa.me/${T.whatsapp}`; $('#wa').hidden = false; }
-
-/* ---------- detalles ---------- */
-let tAviso;
-function avisar(t) {
-  const a = $('#aviso');
-  a.textContent = t; a.classList.add('ver');
-  clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2200);
 }
 
 // en celular los filtros se esconden al bajar por el catálogo y vuelven al subir (estilo.css, .baja)

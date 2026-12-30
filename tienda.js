@@ -33,6 +33,30 @@ const TF = {
 
   BASE: typeof require === 'undefined' ? PRODUCTOS : require('./productos.js'),
 
+  // Selección de 20 productos para negocio/, con la descripción que se muestra ahí (datos de las publicaciones de la tienda).
+  NEGOCIO: {
+    'cc-bufanda': 'Bufanda oficial de Colo-Colo.',
+    'cc-peluche': 'Mide 26 cm.',
+    'cc-lonchera-correa': 'Producto oficial, con correa.',
+    'cc-llavero-libertadores': 'Con la Copa Libertadores.',
+    'cc-cuaderno': 'También hay pack de 10 por $22.990.',
+    'cc-cuaderno-10': 'Diez cuadernos, más barato que por unidad.',
+    'udech-ne-plano-1': 'New Era original. Visera plana.',
+    'udech-ne-curvo-5': 'New Era original. Visera curva.',
+    'udech-bufanda-reversible': 'Diseño reversible, para el estadio.',
+    'udech-peluche': 'Peluche oficial de la U.',
+    'udech-lonchera-correa': 'Producto oficial, con correa.',
+    'udech-cuaderno': 'También hay pack de 10 por $22.990.',
+    'uc-bolso': 'Celeste, con la cruz y las letras CDUC. Resistente y ligero.',
+    'uc-tazon-medalla': '350 ml, en caja.',
+    'uc-termo': 'Acero inoxidable.',
+    'fut-reusch-aqua': 'Palma Reusch Grip Aqua, para atajar con lluvia.',
+    'fut-legea-azul': 'Para niños y adultos, del 4 al 11.',
+    'fut-phantom-gx': 'Nike original, planta FG/MG.',
+    'fut-lotto': 'Tallas de niño, del 27 al 33.',
+    'fut-pelota-cafu': 'Bote bajo, para futbolito.',
+  },
+
   // Catálogo con los cambios hechos en panel.html: { editados: { id: { precio, nombre, oculto } }, nuevos: [producto] }.
   conCambios: (base, c) => [...base, ...(c?.nuevos || [])].map((p) => ({ ...p, ...c?.editados?.[p.id] })),
   leer(clave) { try { return JSON.parse(localStorage.getItem(clave)); } catch { return null; } },
