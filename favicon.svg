@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 112">
+  <defs>
+    <linearGradient id="lima" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8ff3c"/>
+      <stop offset=".55" stop-color="#7ef03a"/>
+      <stop offset="1" stop-color="#2fc93a"/>
+    </linearGradient>
+  </defs>
+  <!-- escudo: tope recto con esquinas redondeadas y punta abajo, como el logo de la tienda -->
+  <path d="M16 6h68a10 10 0 0 1 10 10v34c0 26-19 43-44 54C25 93 6 76 6 50V16A10 10 0 0 1 16 6Z" fill="#06110a" stroke="url(#lima)" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="url(#lima)">
+    <path id="e" d="m36 14 2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.4 2.5 1-5-3.8-3.4 5.1-.6Z"/>
+    <use href="#e" x="14" y="-1"/>
+    <use href="#e" x="28"/>
+  </g>
+  <path d="M22 34h30v10H42v28H32V44H22Z M56 34h22v10H66v5h10v9H66v14H56Z" fill="url(#lima)"/>
+  <!-- balón -->
+  <circle cx="50" cy="88" r="14" fill="#fff" stroke="#06110a" stroke-width="3"/>
+  <path d="m50 81 6 4.4-2.3 7h-7.4l-2.3-7Z" fill="#06110a"/>
+  <path d="M50 81v-6M56 85.4l6-2M53.7 92.4l3.6 5M46.3 92.4l-3.6 5M44 85.4l-6-2" stroke="#06110a" stroke-width="2"/>
+</svg>
